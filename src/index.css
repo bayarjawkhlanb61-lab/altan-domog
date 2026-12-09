@@ -1,0 +1,404 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..700&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Serif+Mongolian&family=Inter+Tight:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Codex palette — black ground, ivory text, gold + bronze accents (Stitch v2 alignment) */
+    --ink:          228 33% 6%;    /* #0a0c14  cool black ground */
+    --ivory:        47 40% 88%;    /* #EDE8D5  warm ivory */
+    --ivory-dim:    47 30% 75%;    /* parchment highlight */
+    --seal:         18 60% 42%;    /* #B05926  burnished red-bronze (was imperial red) */
+    --seal-soft:    18 55% 50%;    /* softened bronze-red */
+    --brass:        42 63% 55%;    /* #D4A843  primary gold (Stitch v2 brand) */
+    --brass-deep:   42 50% 38%;    /* deep gold for hairlines */
+    --bronze:       30 61% 50%;    /* #CD7F32  bronze secondary accent */
+    --bronze-soft:  30 50% 60%;    /* softened bronze */
+    --lapis:        210 48% 23%;   /* #1F3857  cold accent (rare) */
+    --steppe:       33 15% 25%;    /* #4A4237  earth neutral */
+
+    /* shadcn token remap onto codex palette */
+    --background: var(--ink);
+    --foreground: var(--ivory);
+    --card: 222 27% 14%;
+    --card-foreground: var(--ivory);
+    --popover: 228 25% 10%;
+    --popover-foreground: var(--ivory);
+    --primary: var(--brass);
+    --primary-foreground: var(--ink);
+    --secondary: var(--bronze);
+    --secondary-foreground: var(--ink);
+    --muted: 222 22% 14%;
+    --muted-foreground: 47 20% 65%;
+    --accent: var(--brass);
+    --accent-foreground: var(--ink);
+    --destructive: 0 80% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 42 35% 25%;
+    --input: 222 25% 12%;
+    --ring: var(--brass);
+    --chart-1: var(--brass);
+    --chart-2: var(--bronze);
+    --chart-3: var(--seal);
+    --chart-4: 160 30% 35%;
+    --chart-5: 280 30% 45%;
+    --radius: 0.5rem;  /* slightly rounded — modern but still editorial */
+
+    /* legacy aliases (kept for existing components) */
+    --crimson: #B05926;
+    --gold: #D4A843;
+    --font-cinzel: 'Inter Tight', 'Fraunces', system-ui, sans-serif;
+    --font-body: 'Inter', 'Newsreader', system-ui, sans-serif;
+    --font-playfair: 'Inter Tight', 'Fraunces', system-ui, sans-serif;
+    --font-cormorant: 'Inter', 'Newsreader', system-ui, sans-serif;
+
+    /* Stitch v2 fonts — sans-serif throughout (Mongolian script keeps its serif face) */
+    --font-display: 'Inter Tight', 'Fraunces', system-ui, sans-serif;
+    --font-prose:   'Inter', 'Newsreader', system-ui, sans-serif;
+    --font-meta:    'IBM Plex Mono', ui-monospace, monospace;
+    --font-bichig:  'Noto Serif Mongolian', 'Newsreader', serif;
+
+    --sidebar-background: 228 25% 10%;
+    --sidebar-foreground: var(--ivory);
+    --sidebar-primary: var(--brass);
+    --sidebar-primary-foreground: var(--ink);
+    --sidebar-accent: var(--bronze);
+    --sidebar-accent-foreground: var(--ink);
+    --sidebar-border: 42 35% 25%;
+    --sidebar-ring: var(--brass);
+  }
+
+  .dark {
+    --background: var(--ink);
+    --foreground: var(--ivory);
+    --card: 222 27% 14%;
+    --card-foreground: var(--ivory);
+    --popover: 228 25% 10%;
+    --popover-foreground: var(--ivory);
+    --primary: var(--brass);
+    --primary-foreground: var(--ink);
+    --secondary: var(--bronze);
+    --secondary-foreground: var(--ink);
+    --muted: 222 22% 14%;
+    --muted-foreground: 47 20% 65%;
+    --accent: var(--brass);
+    --accent-foreground: var(--ink);
+    --destructive: 0 80% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 42 35% 25%;
+    --input: 222 25% 12%;
+    --ring: var(--brass);
+    --chart-1: var(--brass);
+    --chart-2: var(--bronze);
+    --chart-3: var(--seal);
+    --chart-4: 160 30% 35%;
+    --chart-5: 280 30% 45%;
+    --sidebar-background: 228 25% 10%;
+    --sidebar-foreground: var(--ivory);
+    --sidebar-primary: var(--brass);
+    --sidebar-primary-foreground: var(--ink);
+    --sidebar-accent: var(--bronze);
+    --sidebar-accent-foreground: var(--ink);
+    --sidebar-border: 42 35% 25%;
+    --sidebar-ring: var(--brass);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html, body {
+    background-color: hsl(var(--ink));
+    color: hsl(var(--ivory));
+  }
+  body {
+    font-family: var(--font-prose);
+    font-feature-settings: "onum" 1, "liga" 1, "kern" 1;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Subtle gold-noise texture overlay — keeps surfaces from feeling digitally flat */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.022;
+  mix-blend-mode: screen;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.83  0 0 0 0 0.66  0 0 0 0 0.26  0 0 0 0.8 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 260px 260px;
+}
+
+/* Engraved contour-line ambient background (opt-in with .contour-bg) */
+.contour-bg {
+  position: relative;
+}
+.contour-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800' fill='none' stroke='%23C69A4A' stroke-width='0.7'%3E%3Cpath d='M-40 620 Q200 500 420 560 T900 500'/%3E%3Cpath d='M-40 560 Q180 440 400 500 T900 440'/%3E%3Cpath d='M-40 500 Q160 380 380 440 T900 380'/%3E%3Cpath d='M-40 440 Q140 320 360 380 T900 320'/%3E%3Cpath d='M-40 380 Q120 260 340 320 T900 260'/%3E%3Cpath d='M-40 320 Q100 200 320 260 T900 200'/%3E%3Cpath d='M-40 260 Q80 140 300 200 T900 140'/%3E%3Cpath d='M-40 200 Q60 80 280 140 T900 80'/%3E%3C/svg%3E");
+  background-size: 120% 120%;
+  background-position: center;
+  background-repeat: no-repeat;
+  mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, transparent 72%);
+}
+
+/* Scroll progress bar — brass hairline */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, hsl(var(--seal)), hsl(var(--brass)));
+  z-index: 9999;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 8px hsla(var(--brass) / 0.35);
+}
+
+/* Card hover sheen — subtle brass */
+.figure-card {
+  --mx: 0.5;
+  --my: 0.5;
+  transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.figure-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at calc(var(--mx) * 100%) calc(var(--my) * 100%),
+    rgba(198, 154, 74, 0.14) 0%,
+    transparent 55%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.figure-card:hover::after {
+  opacity: 1;
+}
+
+/* Reveal animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-48px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+.reveal-right {
+  opacity: 0;
+  transform: translateX(48px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+/* Typing indicator */
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+.typing-dot {
+  animation: typingBounce 1.4s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Ink-blotch pulse for seals */
+@keyframes sealPulse {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(154, 27, 27, 0.35)); }
+  50%      { filter: drop-shadow(0 0 10px rgba(154, 27, 27, 0.70)); }
+}
+.seal-pulse { animation: sealPulse 3.2s ease-in-out infinite; }
+
+/* Brass glow */
+@keyframes brassGlow {
+  0%, 100% { box-shadow: 0 0 6px rgba(198, 154, 74, 0.25), inset 0 0 0 1px rgba(198, 154, 74, 0.25); }
+  50%      { box-shadow: 0 0 14px rgba(198, 154, 74, 0.55), inset 0 0 0 1px rgba(198, 154, 74, 0.55); }
+}
+.brass-glow { animation: brassGlow 3s ease-in-out infinite; }
+
+/* Page-turn reveal (hero) */
+@keyframes pageTurn {
+  from { opacity: 0; transform: translateX(-2%) skewY(0.35deg); filter: blur(6px); }
+  to   { opacity: 1; transform: translateX(0) skewY(0); filter: blur(0); }
+}
+.page-turn { animation: pageTurn 1.15s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Hairline rule with centred wax seal — used as section divider */
+.codex-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: hsl(var(--brass-deep));
+}
+.codex-rule::before,
+.codex-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsl(var(--brass) / 0.45), transparent);
+}
+
+/* Catalog number — monospaced with drop-cap spacing */
+.catalog-no {
+  font-family: var(--font-meta);
+  font-weight: 500;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: hsl(var(--brass));
+}
+
+/* Section caption — small-caps label */
+.codex-caption {
+  font-family: var(--font-meta);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: hsl(var(--brass));
+}
+
+/* Display title — Inter Tight at editorial weight */
+.display-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+/* Editorial prose body */
+.prose-body {
+  font-family: var(--font-prose);
+  font-feature-settings: "onum" 1, "liga" 1;
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: hsl(var(--ivory) / 0.86);
+}
+.prose-body p + p { margin-top: 1em; }
+
+/* Vertical Mongol bichig — display a string top-to-bottom */
+.bichig {
+  font-family: var(--font-bichig);
+  writing-mode: vertical-lr;
+  text-orientation: upright;
+  letter-spacing: 0.05em;
+  color: hsl(var(--brass) / 0.55);
+}
+@supports not (writing-mode: vertical-lr) {
+  .bichig { writing-mode: initial; }
+}
+
+/* Brass "slide-mount" corner ticks — reusable via CSS where an SVG isn't needed */
+.mount-corners {
+  position: relative;
+}
+.mount-corners::before,
+.mount-corners::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: hsl(var(--brass));
+  border-style: solid;
+}
+.mount-corners::before {
+  top: 6px; left: 6px;
+  border-width: 1px 0 0 1px;
+}
+.mount-corners::after {
+  bottom: 6px; right: 6px;
+  border-width: 0 1px 1px 0;
+}
+
+/* Ink-underline link — editorial hyperlink */
+.ink-link {
+  color: hsl(var(--brass));
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--brass) / 0.45);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+.ink-link:hover {
+  color: hsl(var(--ivory));
+  text-decoration-color: hsl(var(--ivory) / 0.7);
+}
+
+/* Custom scrollbar — thin brass */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: hsl(var(--ink)); }
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--brass-deep));
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--brass)); }
+
+/* Font utility classes */
+.font-display  { font-family: var(--font-display); font-optical-sizing: auto; }
+.font-prose    { font-family: var(--font-prose); }
+.font-meta     { font-family: var(--font-meta); }
+.font-bichig   { font-family: var(--font-bichig); }
+
+/* Legacy aliases — existing components keep working */
+.font-cinzel    { font-family: var(--font-display); font-variation-settings: "opsz" 72, "SOFT" 30, "WONK" 1; }
+.font-body      { font-family: var(--font-prose); }
+.font-playfair  { font-family: var(--font-display); }
+.font-cormorant { font-family: var(--font-prose); }
+
+/* Hide scrollbar util */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { scrollbar-width: none; }
+
+/* Selection */
+::selection {
+  background: hsl(var(--seal) / 0.85);
+  color: hsl(var(--ivory));
+}
+
+/* Utility: hairline border in brass / bronze */
+.border-brass { border-color: hsl(var(--brass) / 0.4); }
+.border-brass-strong { border-color: hsl(var(--brass) / 0.7); }
+.border-bronze { border-color: hsl(var(--bronze) / 0.45); }
+.border-bronze-strong { border-color: hsl(var(--bronze) / 0.75); }
+.text-bronze { color: hsl(var(--bronze)); }
+.bg-bronze { background-color: hsl(var(--bronze)); }
+
+@keyframes arPulse {
+  0%   { transform: scale(1);   opacity: 0.9; }
+  70%  { transform: scale(1.4); opacity: 0;   }
+  100% { transform: scale(1.4); opacity: 0;   }
+}
+
+@keyframes hero-ken-burns {
+  0%   { transform: scale(1.00) translate(0, 0); }
+  50%  { transform: scale(1.07) translate(-1.2%, -0.8%); }
+  100% { transform: scale(1.00) translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-photo="sepia"][data-photo-mode="scene"] {
+    animation: none !important;
+  }
+}
