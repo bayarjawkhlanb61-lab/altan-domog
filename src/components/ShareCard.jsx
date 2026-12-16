@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Download, Share2, Copy, Check, Loader2 } from 'lucide-react';
 import { CATEGORIES } from '@/lib/figuresData';
 import { useLang, figureName, figureRole } from '@/lib/i18n';
+import { appUrl } from '@/lib/appUrl';
 import CornerTicks from '@/components/ornaments/CornerTicks';
 import CategoryGlyph from '@/components/ornaments/CategoryGlyph';
 import Fleuron from '@/components/ornaments/Fleuron';
@@ -30,7 +31,7 @@ export default function ShareCard({ figure, onClose }) {
   const role = figureRole(figure, lang);
 
   const deepLink = typeof window !== 'undefined'
-    ? `${window.location.origin}/figure/${figure?.fig_id}`
+    ? appUrl(`/figure/${figure?.fig_id}`)
     : '';
 
   // ───── lock scroll while open ──────────────────────────────────────────

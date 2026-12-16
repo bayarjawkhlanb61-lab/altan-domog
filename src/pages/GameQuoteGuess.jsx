@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, RefreshCw, Trophy, Share2 } from 'lucide-react';
 import { FIGURES } from '@/lib/figuresData';
 import { useLang, figureName } from '@/lib/i18n';
+import { appUrl } from '@/lib/appUrl';
 import { buildRoundFromSeed } from '@/lib/seededRound';
 import { createSession, submitResult, fetchSession } from '@/lib/gameApi';
 import { useOwnedFigures } from '@/hooks/useOwnedFigures';
@@ -322,7 +323,7 @@ function ResultScreen({ score, total, lang, sessionId, mode, onReplay, navigate,
         round_size: total,
         from_session_id: sessionId,
       });
-      const url = `${window.location.origin}${share_path}`;
+      const url = appUrl(share_path);
       if (navigator.share) {
         try {
           await navigator.share({

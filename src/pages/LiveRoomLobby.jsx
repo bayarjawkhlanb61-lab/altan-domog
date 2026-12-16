@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Copy, Check, Share2 } from 'lucide-react';
 import { useLang, translateReason } from '@/lib/i18n';
 import { startRoom } from '@/lib/liveRoomApi';
+import { appUrl } from '@/lib/appUrl';
 import { notify } from '@/lib/feedback';
 import Fleuron from '@/components/ornaments/Fleuron';
 import BrassButton from '@/components/ornaments/BrassButton';
@@ -31,7 +32,7 @@ export default function LiveRoomLobby({ room, sessionId, currentUserId }) {
 
   async function shareLink() {
     if (!joinCode) return;
-    const url = `${window.location.origin}/games/quotes/live/${joinCode}`;
+    const url = appUrl(`/games/quotes/live/${joinCode}`);
     const title = lang === 'en' ? 'Join my quote duel' : 'Миний тоглоомд нэгдээрэй';
     try {
       if (navigator.share) {
