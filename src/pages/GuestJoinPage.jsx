@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { claimGuestSession } from '@/lib/guestSession';
+import { appUrl } from '@/lib/appUrl';
 import { useLang } from '@/lib/i18n';
 
 export default function GuestJoinPage() {
@@ -20,8 +21,12 @@ export default function GuestJoinPage() {
 
     const params = new URLSearchParams(loc.search);
     const token = params.get('token');
+    const requestedNext = params.get('next') || '';
+    const next = /^\/games\/quotes\/live\/[A-Z0-9]{6}$/i.test(requestedNext)
+      ? requestedNext
+      : '/';
     // Scrub token from address bar + history before doing anything else.
-    window.history.replaceState(null, '', '/guest/join');
+    window.history.replaceState(null, '', appUrl('/guest/join'));
     if (!token) {
       setError('expired_or_invalid');
       return () => { document.head.removeChild(meta); };
@@ -32,7 +37,7 @@ export default function GuestJoinPage() {
       .then(() => {
         if (cancelled) return;
         setClaimed(true);
-        nav('/', { replace: true });
+        nav(next, { replace: true });
       })
       .catch((e) => {
         if (cancelled) return;
