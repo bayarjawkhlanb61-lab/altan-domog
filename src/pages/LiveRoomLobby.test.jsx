@@ -13,16 +13,6 @@ const { notifyMocks } = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/feedback', () => ({ notify: notifyMocks }));
 
-const { guestMocks } = vi.hoisted(() => ({
-  guestMocks: {
-    initGuestSlots: vi.fn(),
-    listGuestSlots: vi.fn(),
-    generateGuestToken: vi.fn(),
-  },
-}));
-vi.mock('@/lib/guestApi', () => guestMocks);
-vi.mock('@/lib/authStore', () => ({ isGuest: () => false }));
-
 const room = {
   session: { host_user_id: 'u1', join_code: 'AB12', player_cap: 8 },
   participants: [
@@ -31,15 +21,7 @@ const room = {
   ],
 };
 
-beforeEach(() => {
-  Object.values(notifyMocks).forEach((m) => m.mockClear?.());
-  Object.values(guestMocks).forEach((m) => m.mockReset());
-  guestMocks.initGuestSlots.mockResolvedValue({ ok: true });
-  guestMocks.listGuestSlots.mockResolvedValue({ slots: [{ slot_idx: 2, auth_user_id: null }] });
-  guestMocks.generateGuestToken.mockResolvedValue({
-    url: 'https://example.test/guest/join?token=one-time-token',
-  });
-});
+beforeEach(() => { Object.values(notifyMocks).forEach((m) => m.mockClear?.()); });
 
 describe('LiveRoomLobby', () => {
   it('does not call window.alert on start error', async () => {
@@ -65,28 +47,7 @@ describe('LiveRoomLobby', () => {
       </LangProvider>,
     );
     expect(screen.getByRole('button', { name: /copy code|кодыг хуулах/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /create share link|хуваалцах холбоос үүсгэх/i })).toBeInTheDocument();
-  });
-
-  it('creates a guest link that returns to the invited room', async () => {
-    const inviteRoom = {
-      ...room,
-      session: { ...room.session, join_code: 'ABCDEF' },
-    };
-    render(
-      <LangProvider>
-        <LiveRoomLobby room={inviteRoom} sessionId="s1" currentUserId="u1" />
-      </LangProvider>,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: /create share link|хуваалцах холбоос үүсгэх/i }));
-
-    const field = await screen.findByRole('textbox', { name: /invitation link|урилгын холбоос/i });
-    const inviteUrl = new URL(field.value);
-    expect(inviteUrl.pathname).toBe('/guest/join');
-    expect(inviteUrl.searchParams.get('token')).toBe('one-time-token');
-    expect(inviteUrl.searchParams.get('next')).toBe('/games/quotes/live/ABCDEF');
-    expect(guestMocks.generateGuestToken).toHaveBeenCalledWith(2);
+    expect(screen.getByRole('button', { name: /share link|холбоос хуваалцах/i })).toBeInTheDocument();
   });
 });
 

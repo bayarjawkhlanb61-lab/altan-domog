@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { Copy, Check, Share2, X } from 'lucide-react';
+import { Copy, Check, Share2 } from 'lucide-react';
 import { useLang, translateReason } from '@/lib/i18n';
 import { startRoom } from '@/lib/liveRoomApi';
 import { appUrl } from '@/lib/appUrl';
-import { generateGuestToken, initGuestSlots, listGuestSlots } from '@/lib/guestApi';
-import { isGuest } from '@/lib/authStore';
 import { notify } from '@/lib/feedback';
 import Fleuron from '@/components/ornaments/Fleuron';
 import BrassButton from '@/components/ornaments/BrassButton';
@@ -15,10 +13,6 @@ export default function LiveRoomLobby({ room, sessionId, currentUserId }) {
   const canStart = isHost && room.participants.length >= 2;
   const joinCode = room.session?.join_code;
   const [copied, setCopied] = useState(false);
-  const [inviteUrl, setInviteUrl] = useState(null);
-  const [inviteNotice, setInviteNotice] = useState(null);
-  const [inviteError, setInviteError] = useState(null);
-  const [inviteLoading, setInviteLoading] = useState(false);
 
   async function onStart() {
     try { await startRoom(sessionId); }
@@ -38,64 +32,19 @@ export default function LiveRoomLobby({ room, sessionId, currentUserId }) {
 
   async function shareLink() {
     if (!joinCode) return;
-    try {
-      setInviteLoading(true);
-      setInviteError(null);
-      setInviteNotice(null);
-
-      const roomPath = `/games/quotes/live/${joinCode}`;
-      let url = appUrl(roomPath);
-      let noticeKey = 'live.invite.loginRequired';
-
-      if (!isGuest()) {
-        await initGuestSlots();
-        const { slots = [] } = await listGuestSlots();
-        const freeSlot = slots.find((slot) => !slot.auth_user_id);
-        if (freeSlot) {
-          const invite = await generateGuestToken(freeSlot.slot_idx);
-          const token = new URL(invite.url).searchParams.get('token');
-          if (!token) throw new Error('invalid_guest_invite');
-          url = appUrl(
-            `/guest/join?token=${encodeURIComponent(token)}&next=${encodeURIComponent(roomPath)}`,
-          );
-          noticeKey = 'live.invite.guestCreated';
-        } else {
-          noticeKey = 'live.invite.noGuestSlots';
-        }
-      } else {
-        noticeKey = 'live.invite.guestCannotCreate';
-      }
-      setInviteUrl(url);
-      setInviteNotice(t(noticeKey));
-    } catch (err) {
-      setInviteError(translateReason(t, err.message) || t('live.invite.createFailed'));
-    } finally {
-      setInviteLoading(false);
-    }
-  }
-
-  async function copyInvite() {
-    if (!inviteUrl) return;
-    try {
-      await navigator.clipboard.writeText(inviteUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setInviteError(t('live.invite.copyFailed'));
-    }
-  }
-
-  async function shareInvite() {
-    if (!inviteUrl) return;
+    const url = appUrl(`/games/quotes/live/${joinCode}`);
     const title = lang === 'en' ? 'Join my quote duel' : 'Миний тоглоомд нэгдээрэй';
     try {
       if (navigator.share) {
-        await navigator.share({ title, text: title, url: inviteUrl });
+        await navigator.share({ title, text: title, url });
       } else {
-        await copyInvite();
+        await navigator.clipboard.writeText(url);
+        notify.success(lang === 'en' ? 'Link copied' : 'Холбоос хуулагдлаа');
       }
     } catch (err) {
-      if (err?.name !== 'AbortError') setInviteError(t('live.invite.shareFailed'));
+      if (err?.name !== 'AbortError') {
+        notify.error(lang === 'en' ? 'Could not share.' : 'Хуваалцаж чадсангүй.');
+      }
     }
   }
 
@@ -117,56 +66,13 @@ export default function LiveRoomLobby({ room, sessionId, currentUserId }) {
           </button>
           <button
             onClick={shareLink}
-            disabled={inviteLoading}
             className="w-10 h-10 flex items-center justify-center border border-brass/40 hover:border-brass text-brass transition-colors"
-            aria-label={lang === 'en' ? 'Create share link' : 'Хуваалцах холбоос үүсгэх'}
-            title={lang === 'en' ? 'Create share link' : 'Хуваалцах холбоос үүсгэх'}
+            aria-label={lang === 'en' ? 'Share link' : 'Холбоос хуваалцах'}
+            title={lang === 'en' ? 'Share link' : 'Холбоос хуваалцах'}
           >
             <Share2 className="w-4 h-4" />
           </button>
         </div>
-
-        {inviteUrl && (
-          <div className="space-y-3 border-y border-brass/25 py-4 text-left">
-            <div className="flex items-start justify-between gap-3">
-              <p className="font-prose italic text-sm text-ivory/70">{inviteNotice}</p>
-              <button
-                type="button"
-                onClick={() => { setInviteUrl(null); setInviteNotice(null); }}
-                aria-label={lang === 'en' ? 'Close invite link' : 'Холбоос хаах'}
-                className="text-brass/70 hover:text-brass"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <input
-              readOnly
-              value={inviteUrl}
-              aria-label={lang === 'en' ? 'Invitation link' : 'Урилгын холбоос'}
-              className="w-full min-w-0 bg-black/30 border border-brass/35 px-3 py-2 text-xs text-ivory/80"
-              onFocus={(event) => event.target.select()}
-            />
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={copyInvite}
-                className="inline-flex items-center gap-2 border border-brass/50 px-3 py-2 text-xs text-brass"
-              >
-                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                {copied ? t('live.invite.copied') : t('live.invite.copy')}
-              </button>
-              <button
-                type="button"
-                onClick={shareInvite}
-                className="inline-flex items-center gap-2 border border-brass/50 px-3 py-2 text-xs text-brass"
-              >
-                <Share2 className="h-4 w-4" />
-                {t('live.invite.share')}
-              </button>
-            </div>
-          </div>
-        )}
-        {inviteError && <p role="alert" className="text-sm text-seal">{inviteError}</p>}
 
         <RosterBadge eligibleFigIds={room.session?.eligible_fig_ids} t={t} />
 
